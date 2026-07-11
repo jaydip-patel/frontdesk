@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FrontDesk AI — Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<div class="console">
+
+  <!-- Sidebar -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <span class="brand-mark">FD</span>
+      <div class="brand-text">
+        <span class="brand-name">FrontDesk</span>
+        <span class="brand-sub">console</span>
+      </div>
+    </div>
+
+    <nav class="rail-nav">
+      <button class="nav-item active" data-view="overview">
+        <span class="nav-glyph">&#9673;</span> Overview
+      </button>
+      <button class="nav-item" data-view="calls">
+        <span class="nav-glyph">&#9742;</span> Call log
+      </button>
+      <button class="nav-item" data-view="bookings">
+        <span class="nav-glyph">&#128197;</span> Bookings
+      </button>
+      <button class="nav-item" data-view="escalations">
+        <span class="nav-glyph">&#9888;</span> Escalations
+      </button>
+      <button class="nav-item" data-view="faqs">
+        <span class="nav-glyph">&#128172;</span> FAQ knowledge
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="nav-glyph">&#9881;</span> Agent config
+      </button>
+      <button class="nav-item" data-view="businesses">
+        <span class="nav-glyph">&#127970;</span> Businesses
+      </button>
+    </nav>
+
+    <div class="rail-footer">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connLabel">checking API…</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="stage">
+    <header class="stage-header">
+      <div class="stage-title">
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub" class="stage-sub">Live status across every line you're fielding.</p>
+      </div>
+      <div class="stage-actions">
+        <div class="biz-picker">
+          <label for="bizSelect">Business</label>
+          <select id="bizSelect"></select>
+        </div>
+        <button class="btn ghost" id="newBizBtn">+ New business</button>
+      </div>
+    </header>
+
+    <section class="view" id="view-overview">
+      <div class="kpi-row" id="kpiRow"></div>
+      <div class="panel-row">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent calls</h2>
+            <button class="link-btn" data-goto="calls">View all &rarr;</button>
+          </div>
+          <div id="recentCalls" class="mini-table"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Open escalations</h2>
+            <button class="link-btn" data-goto="escalations">View all &rarr;</button>
+          </div>
+          <div id="recentEscalations" class="mini-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-calls">
+      <div class="filter-bar">
+        <input type="text" id="callFilterStatus" placeholder="status (e.g. completed)">
+        <input type="text" id="callFilterIntent" placeholder="intent (e.g. booking)">
+        <button class="btn ghost" id="applyCallFilters">Filter</button>
+      </div>
+      <table class="data-table" id="callsTable">
+        <thead><tr><th>Caller</th><th>Status</th><th>Intent</th><th>Sentiment</th><th>Duration</th><th>Started</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="view hidden" id="view-bookings">
+      <table class="data-table" id="bookingsTable">
+        <thead><tr><th>Customer</th><th>Phone</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="view hidden" id="view-escalations">
+      <table class="data-table" id="escalationsTable">
+        <thead><tr><th>Call</th><th>Reason</th><th>SMS sent</th><th>Raised</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="view hidden" id="view-faqs">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Add an FAQ</h2>
+        </div>
+        <form id="faqForm" class="stacked-form">
+          <label>Question<textarea id="faqQuestion" required rows="2" placeholder="What are your hours on Sunday?"></textarea></label>
+          <label>Answer<textarea id="faqAnswer" required rows="3" placeholder="We're open 10am–4pm on Sundays."></textarea></label>
+          <button class="btn solid" type="submit">Save FAQ</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Knowledge base</h2></div>
+        <div id="faqList" class="faq-list"></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-settings">
+      <div class="panel">
+        <div class="panel-head"><h2>Agent configuration</h2></div>
+        <form id="settingsForm" class="stacked-form">
+          <label>Business name<input type="text" id="cfgName"></label>
+          <label>Timezone<input type="text" id="cfgTimezone" placeholder="America/New_York"></label>
+          <label>Greeting script<textarea id="cfgGreeting" rows="3"></textarea></label>
+          <label>Escalation phone (SMS target)<input type="text" id="cfgEscalationPhone" placeholder="+15551234567"></label>
+          <label>Booking slot length (minutes)<input type="number" id="cfgSlotMinutes" min="5" step="5"></label>
+          <button class="btn solid" type="submit">Save changes</button>
+          <span class="save-status" id="settingsSaveStatus"></span>
+        </form>
+      </div>
+    </section>
+
+    <section class="view hidden" id="view-businesses">
+      <div class="panel">
+        <div class="panel-head"><h2>Register a business</h2></div>
+        <form id="bizForm" class="stacked-form">
+          <label>Name<input type="text" id="newBizName" required placeholder="Riverside Dental"></label>
+          <label>Twilio number<input type="text" id="newBizPhone" required placeholder="+15559876543"></label>
+          <label>Timezone<input type="text" id="newBizTz" value="America/New_York"></label>
+          <button class="btn solid" type="submit">Create business</button>
+        </form>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>All businesses</h2></div>
+        <div id="bizList" class="mini-table"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Call detail drawer -->
+<div class="drawer" id="callDrawer">
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <h2 id="drawerTitle">Call detail</h2>
+      <button class="icon-btn" id="drawerClose">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
